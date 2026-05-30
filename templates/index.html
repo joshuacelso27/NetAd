@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>WatchmeWhip</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+  </head>
+  <body data-stream-configured="{{ 'true' if cctv_stream_url else 'false' }}">
+
+<div class="success-overlay" id="successOverlay"></div>
+
+<div class="card" id="loginCard">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 48 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="10" width="26" height="16" rx="3" fill="#111111"/>
+        <circle cx="32" cy="18" r="5" fill="#111111"/>
+        <circle cx="32" cy="18" r="2.5" fill="#444444"/>
+        <rect x="12" y="4" width="4" height="8" rx="1.5" fill="#111111"/>
+        <rect x="8" y="2" width="12" height="4" rx="2" fill="#111111"/>
+        <path d="M6 18 Q2 18 2 22 L2 30" stroke="#111111" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <circle cx="36" cy="14" r="1.2" fill="#333"/>
+        <circle cx="38" cy="18" r="1.2" fill="#333"/>
+        <circle cx="36" cy="22" r="1.2" fill="#333"/>
+      </svg>
+    </div>
+    <div class="logo-text"><span>WATCHME</span>WHIP</div>
+  </div>
+
+  <form id="loginForm" novalidate>
+    <div class="form-group">
+      <input type="email" id="emailInput" placeholder="Email Address" autocomplete="email" />
+      <div class="error-msg" id="emailError">Please enter a valid email address.</div>
+    </div>
+    <div class="form-group">
+      <input type="password" id="passwordInput" placeholder="Password" autocomplete="current-password" />
+      <button type="button" class="toggle-pw" id="togglePw" aria-label="Toggle password visibility">
+        <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </button>
+      <div class="error-msg" id="passwordError">Password must be at least 8 characters.</div>
+    </div>
+    <button type="submit" class="btn-login" id="loginBtn">
+      <span class="btn-text">Login</span>
+      <span class="btn-spinner"><span class="spinner-ring"></span></span>
+    </button>
+  </form>
+</div>
+
+<div class="dashboard" id="dashboard">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 48 36" fill="none" width="28" height="21">
+        <rect x="6" y="10" width="26" height="16" rx="3" fill="#fff"/>
+        <circle cx="32" cy="18" r="5" fill="#fff"/>
+        <circle cx="32" cy="18" r="2.5" fill="#aaa"/>
+      </svg>
+      <span><b>WATCHME</b>WHIP</span>
+    </div>
+    <nav>
+      <a href="#" class="nav-item active">Dashboard</a>
+      <a href="#" class="nav-item" onclick="showLogs()">Monitoring Logs</a>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h1>Dashboard</h1>
+      <div class="topbar-btns">
+        <button onclick="refreshDashboard()">Refresh</button>
+        <button id="logoutBtn">Logout</button>
+      </div>
+    </div>
+    <div class="dashboard-content">
+      <div class="dashboard-left">
+        <div class="camera-feed">
+         <div class="camera-screen">
+            <div class="live-badge">LIVE</div>
+            <div class="cam-label">Camera 01 - Parking Lot</div>
+            <div class="motion-alert" id="motionAlert">Motion Detected</div>
+            <img id="camFeed" alt="CCTV feed">
+            <div class="camera-placeholder" id="cameraPlaceholder">CCTV stream not configured</div>
+          </div>
+         <div class="cam-controls">
+            <button onclick="toggleMotion()">Simulate Motion</button>
+            <button onclick="toggleFeed()">Pause Feed</button>
+          </div>
+        </div>
+      </div>
+      <div class="dashboard-right">
+        <div class="ov-card">
+          <div class="ov-title">INTRUSION ALERTS</div>
+          <div class="ov-val green" id="adminEmail">Email:</div>
+          <div class="ov-val green" id="adminIp">IP Address:</div>
+        </div>
+        <div class="ov-card">
+          <div class="ov-title">Recent Activity</div>
+          <div class="ov-log" id="activityLog">
+            <div>No activity yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="logs-page" id="logsPage">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 48 36" fill="none" width="28" height="21">
+        <rect x="6" y="10" width="26" height="16" rx="3" fill="#fff"/>
+        <circle cx="32" cy="18" r="5" fill="#fff"/>
+        <circle cx="32" cy="18" r="2.5" fill="#aaa"/>
+      </svg>
+      <span><b>WATCHME</b>WHIP</span>
+    </div>
+    <nav>
+      <a href="#" class="nav-item" onclick="showDashboard()">Dashboard</a>
+      <a href="#" class="nav-item active">Monitoring Logs</a>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <h1>Monitoring Logs</h1>
+      <div class="topbar-btns">
+        <button onclick="renderLogs(true)">Refresh</button>
+        <button id="logoutBtn2">Logout</button>
+     </div>
+    </div>
+    <div class="logs-content">
+      <table class="logs-table">
+        <thead>
+          <tr>
+            <th>User/Admin</th>
+            <th>Time In</th>
+            <th>Time Out</th>
+            <th>Date</th>
+            <th>IP Address</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="logsTableBody">
+          <tr><td colspan="6">No logs yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='login.js') }}"></script>
+
+  </body>
+</html>
